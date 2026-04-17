@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐱 Kitty's Math Village!</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:'Nunito',sans-serif;
+  background:linear-gradient(180deg,#f9a8d4 0%,#c084fc 45%,#a855f7 70%,#7c3aed 100%);
+  min-height:100vh;overflow-x:hidden;
+}
+
+/* ── STARS ── */
+.stars{position:fixed;top:0;left:0;width:100%;height:50%;pointer-events:none;z-index:0}
+.star{position:absolute;background:white;border-radius:50%;animation:twinkle 2s infinite alternate}
+@keyframes twinkle{0%{opacity:.3;transform:scale(1)}100%{opacity:1;transform:scale(1.4)}}
+
+/* ── FLYING BUTTERFLIES (bg) ── */
+.bg-butterfly{position:fixed;font-size:1.8rem;pointer-events:none;z-index:1;animation:floatButter linear infinite}
+@keyframes floatButter{
+  0%{transform:translateX(-80px) translateY(0) rotate(-5deg);opacity:0}
+  10%{opacity:1} 50%{transform:translateX(50vw) translateY(-50px) rotate(5deg)}
+  90%{opacity:1} 100%{transform:translateX(110vw) translateY(15px) rotate(-5deg);opacity:0}
+}
+
+/* ── GROUND ── */
+.ground{position:fixed;bottom:0;left:0;width:100%;height:110px;
+  background:linear-gradient(180deg,#86efac 0%,#4ade80 50%,#22c55e 100%);
+  z-index:1;border-radius:60% 60% 0 0/24px 24px 0 0}
+.ground::before{content:'🌸🌷🌻🌸🌷🌻🌸🌷🌻🌸🌷🌻🌸🌷🌻🌸🌷🌻🌸🌷🌻🌸🌷🌻';
+  position:absolute;top:-18px;left:0;font-size:1.2rem;white-space:nowrap;letter-spacing:4px}
+
+/* ── MUSHROOMS ── */
+.village{position:fixed;bottom:80px;left:0;width:100%;display:flex;justify-content:space-around;z-index:2;pointer-events:none}
+.mushroom{display:flex;flex-direction:column;align-items:center;animation:mushBob 3s ease-in-out infinite}
+.mushroom:nth-child(2){animation-delay:.6s}.mushroom:nth-child(3){animation-delay:1.1s}
+.mushroom:nth-child(4){animation-delay:1.6s}.mushroom:nth-child(5){animation-delay:2.1s}
+@keyframes mushBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.mush-cap{width:56px;height:36px;border-radius:50% 50% 10% 10%;position:relative}
+.mush-cap::after{content:'';position:absolute;top:7px;left:7px;width:9px;height:9px;background:rgba(255,255,255,.7);border-radius:50%;box-shadow:17px 2px 0 rgba(255,255,255,.5),29px 7px 0 rgba(255,255,255,.4)}
+.mush-stem{width:22px;height:26px;background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:4px 4px 6px 6px}
+
+/* ── LAYOUT ── */
+.game-container{position:relative;z-index:10;max-width:680px;margin:0 auto;padding:14px 12px 200px}
+
+/* ── TITLE ── */
+.title-bar{text-align:center;padding:12px 14px;background:rgba(255,255,255,.25);backdrop-filter:blur(10px);
+  border-radius:24px;border:3px solid rgba(255,255,255,.5);margin-bottom:14px;box-shadow:0 8px 32px rgba(0,0,0,.1)}
+.kitty-avatar{font-size:2.6rem;display:inline-block;animation:kittyWiggle 2s ease-in-out infinite}
+@keyframes kittyWiggle{0%,100%{transform:rotate(-5deg) scale(1)}50%{transform:rotate(5deg) scale(1.05)}}
+.title-bar h1{font-family:'Fredoka One',cursive;font-size:1.8rem;color:white;text-shadow:2px 2px 0 #a855f7,4px 4px 0 rgba(0,0,0,.1)}
+.title-bar .subtitle{color:#fce7f3;font-size:.9rem;font-weight:700;margin-top:3px}
+
+/* ── SCORE ── */
+.score-row{display:flex;gap:10px;margin-bottom:14px}
+.score-card{flex:1;background:rgba(255,255,255,.25);backdrop-filter:blur(8px);border-radius:18px;border:3px solid rgba(255,255,255,.4);padding:10px 8px;text-align:center}
+.score-label{font-size:.65rem;color:#fce7f3;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.score-val{font-family:'Fredoka One',cursive;font-size:1.7rem;color:white;text-shadow:2px 2px 0 rgba(0,0,0,.15);line-height:1;margin-top:2px}
+
+/* ── BOARD ── */
+.board-wrap{background:rgba(255,255,255,.2);backdrop-filter:blur(8px);border-radius:24px;border:3px solid rgba(255,255,255,.4);padding:14px 12px;margin-bottom:14px}
+.board-title{font-family:'Fredoka One',cursive;color:white;font-size:1rem;text-align:center;margin-bottom:10px;text-shadow:1px 1px 0 rgba(0,0,0,.2)}
+.board-grid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.board-cell{width:54px;height:54px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;color:white;position:relative;transition:all .3s;border:3px solid rgba(255,255,255,.4);text-shadow:1px 1px 0 rgba(0,0,0,.2)}
+.board-cell.done{background:linear-gradient(135deg,#86efac,#4ade80);border-color:#22c55e}
+.board-cell.current{background:linear-gradient(135deg,#fbbf24,#f59e0b);border-color:#fcd34d;transform:scale(1.12);animation:cellPulse 1s ease-in-out infinite alternate}
+@keyframes cellPulse{0%{box-shadow:0 0 15px rgba(251,191,36,.8)}100%{box-shadow:0 0 30px rgba(251,191,36,1),0 0 50px rgba(251,191,36,.5)}}
+.board-cell.locked{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.45)}
+.board-cell.start-cell{background:linear-gradient(135deg,#f472b6,#ec4899);border-color:#f9a8d4}
+.cell-icon{font-size:1.4rem;line-height:1}.cell-label{font-size:.5rem;margin-top:2px}
+.kitty-on-cell{position:absolute;top:-17px;font-size:1.4rem;animation:kittyBounce .5s ease-in-out}
+@keyframes kittyBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+/* ── PROBLEM CARD ── */
+.problem-card{background:rgba(255,255,255,.97);border-radius:28px;border:4px solid #f9a8d4;padding:18px 16px;margin-bottom:14px;box-shadow:0 12px 40px rgba(0,0,0,.12);text-align:center;position:relative;overflow:hidden}
+.problem-card::before{content:'';position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#f472b6,#c084fc,#a855f7,#c084fc,#f472b6);background-size:300% 100%;animation:shimmer 2.5s linear infinite}
+@keyframes shimmer{0%{background-position:0%}100%{background-position:300%}}
+
+/* ── PHASE BANNER ── */
+.phase-banner{border-radius:14px;padding:9px 14px;margin-bottom:14px;font-family:'Fredoka One',cursive;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:8px}
+.pb-ones{background:linear-gradient(135deg,#fce7f3,#ede9fe);color:#7c3aed;border:2px solid #c084fc}
+.pb-carry{background:linear-gradient(135deg,#fffbeb,#fef3c7);color:#b45309;border:2px solid #fbbf24;animation:pbPulse .9s ease-in-out infinite alternate}
+@keyframes pbPulse{0%{box-shadow:0 0 0 rgba(251,191,36,0)}100%{box-shadow:0 0 18px rgba(251,191,36,.7)}}
+.pb-tens{background:linear-gradient(135deg,#ede9fe,#fce7f3);color:#7c3aed;border:2px solid #a855f7}
+.pb-done{background:linear-gradient(135deg,#dcfce7,#f0fdf4);color:#16a34a;border:2px solid #4ade80}
+
+/* ═══════════════════════════════════════════
+   PAPER WORKBOOK COLUMN ADDER
+   Grid: [op 34px] [tens 62px] [ones 62px]
+═══════════════════════════════════════════ */
+.adder-outer{display:flex;justify-content:center;margin-bottom:16px}
+
+.adder{
+  display:grid;
+  grid-template-columns:34px 62px 62px;
+  gap:4px 8px;
+  justify-items:center;
+  align-items:center;
+  background:#fdf4ff;
+  border:3px solid #e9d5ff;
+  border-radius:22px;
+  padding:14px 20px 16px;
+}
+
+/* column header labels */
+.col-hdr{font-size:.6rem;font-weight:800;color:#c084fc;text-transform:uppercase;letter-spacing:.3px;width:62px;text-align:center}
+.op-hdr{width:34px}/* empty top-left corner */
+
+/* carry row — carry sits in the tens column, left-aligned */
+.carry-col{width:62px;display:flex;justify-content:flex-start;align-items:center;padding-left:6px;height:34px}
+.carry-spacer{width:62px;height:50px}/* ones column in carry row is blank */
+.op-carry-spacer{width:34px;height:50px}/* op column in carry row */
+
+.carry-inp{
+  width:44px;height:44px;
+  border-radius:10px;
+  border:2px dashed #c084fc;
+  background:rgba(243,232,255,.3);
+  font-family:'Fredoka One',cursive;
+  font-size:1.6rem;text-align:center;
+  color:#f472b6;outline:none;
+  transition:all .25s;
+  cursor:not-allowed;
+  padding:0;
+  -moz-appearance:textfield;
+}
+.carry-inp::-webkit-outer-spin-button,.carry-inp::-webkit-inner-spin-button{-webkit-appearance:none}
+/* carry states */
+.carry-inp.c-locked{border-color:#e9d5ff;background:rgba(243,232,255,.3);color:transparent}
+.carry-inp.c-active{
+  border:3px solid #fbbf24 !important;background:#fffbeb;
+  color:#d97706;cursor:text;
+  animation:carryGlow .7s ease-in-out infinite alternate;
+}
+@keyframes carryGlow{
+  0%{box-shadow:0 0 0 3px rgba(251,191,36,.2),0 0 8px rgba(251,191,36,.4)}
+  100%{box-shadow:0 0 0 6px rgba(251,191,36,.4),0 0 20px rgba(251,191,36,.8)}
+}
+.carry-inp.c-filled{border:2.5px solid #f472b6 !important;background:#fce7f3;color:#ec4899;cursor:default}
+
+/* butterfly floater above carry cell */
+.carry-butter{
+  display:none;position:absolute;
+  font-size:1.8rem;
+  top:-32px;left:50%;transform:translateX(-50%);
+  animation:butterHover .6s ease-in-out infinite alternate;
+  pointer-events:none;
+  z-index:2;
+}
+@keyframes butterHover{0%{transform:translateX(-50%) translateY(0) rotate(-8deg)}100%{transform:translateX(-50%) translateY(-6px) rotate(8deg)}}
+
+/* arrow label when carry active */
+.carry-col-wrap::after{
+  content:'';display:none;
+  position:absolute;bottom:-22px;left:0;right:0;
+  text-align:center;font-size:.7rem;font-weight:800;
+  color:#d97706;white-space:nowrap;
+}
+.carry-col-wrap.carry-shown::after{
+  content:'write 1 ↑';display:block;
+}
+.carry-col-wrap{position:relative;width:62px;height:50px;display:flex;justify-content:flex-start;align-items:center;padding-left:4px}
+
+/* number digit cells */
+.dig{
+  width:62px;height:62px;
+  border-radius:12px;border:2px solid #e9d5ff;
+  background:white;
+  font-family:'Fredoka One',cursive;font-size:2.4rem;
+  color:#7c3aed;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .25s;
+}
+.dig.lit{background:#f3e8ff;border-color:#a855f7;box-shadow:0 0 10px rgba(168,85,247,.3)}
+
+/* operator column */
+.op{width:34px;font-family:'Fredoka One',cursive;font-size:2rem;color:#a855f7;text-align:right;display:flex;align-items:center;justify-content:flex-end}
+.op-empty{width:34px;height:62px}
+
+/* horizontal rule row — spans all 3 columns */
+.h-rule{grid-column:1/-1;width:100%;height:3px;background:linear-gradient(90deg,transparent,#c084fc,transparent);border-radius:2px;margin:2px 0}
+
+/* answer input cells */
+.ans-inp{
+  width:62px;height:62px;
+  border-radius:12px;
+  border:2px dashed #d1d5db;
+  background:#f8f9fa;
+  font-family:'Fredoka One',cursive;font-size:2.4rem;
+  text-align:center;color:#9ca3af;
+  outline:none;transition:all .25s;
+  cursor:not-allowed;padding:0;
+  -moz-appearance:textfield;
+}
+.ans-inp::-webkit-outer-spin-button,.ans-inp::-webkit-inner-spin-button{-webkit-appearance:none}
+/* answer states */
+.ans-inp.a-locked{border-color:#d1d5db;color:#9ca3af;cursor:not-allowed}
+.ans-inp.a-active{
+  border:3px solid #a855f7;background:#fdf4ff;
+  color:#7c3aed;cursor:text;
+  animation:ansGlow 1s ease-in-out infinite alternate;
+}
+@keyframes ansGlow{0%{box-shadow:0 0 0 3px rgba(168,85,247,.15)}100%{box-shadow:0 0 0 7px rgba(168,85,247,.3)}}
+.ans-inp.a-correct{border:2px solid #4ade80 !important;background:#dcfce7;color:#16a34a;cursor:default;animation:none}
+.ans-inp.a-wrong{border:3px solid #f87171;background:#fff1f2;animation:shake .4s !important}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.op-empty-ans{width:34px}
+
+/* ── CHECK AREA ── */
+.check-area{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.step-q{font-size:1rem;color:#7c3aed;font-weight:800;margin-bottom:12px;line-height:1.5}
+.step-q .hi{color:#ec4899;font-size:1.1em}
+
+/* ── BUTTONS ── */
+.btn{padding:12px 20px;border-radius:18px;border:none;font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+.btn:active{transform:scale(.95)}
+.btn-check{background:linear-gradient(135deg,#a855f7,#7c3aed);color:white;box-shadow:0 4px 15px rgba(124,58,237,.4)}
+.btn-check:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(124,58,237,.5)}
+.btn-hint{background:linear-gradient(135deg,#f9a8d4,#f472b6);color:white;box-shadow:0 4px 12px rgba(244,114,182,.4)}
+.btn-hint:hover{transform:translateY(-2px)}
+.btn-next{background:linear-gradient(135deg,#4ade80,#22c55e);color:white;box-shadow:0 4px 15px rgba(34,197,94,.4);display:none;margin:12px auto 0;padding:14px 36px;font-size:1.1rem}
+.btn-next.visible{display:flex}
+.btn-restart{background:linear-gradient(135deg,#f472b6,#a855f7);color:white;box-shadow:0 4px 15px rgba(244,114,182,.4);margin:0 auto;margin-top:16px;padding:16px 40px;font-size:1.1rem}
+
+/* ── FEEDBACK ── */
+.feedback{font-family:'Fredoka One',cursive;font-size:1.3rem;min-height:32px;margin-top:6px;transition:all .3s;text-align:center}
+.feedback.ok{color:#16a34a}.feedback.bad{color:#dc2626}
+
+/* ── HINT BOX ── */
+.hint-box{background:linear-gradient(135deg,#fce7f3,#ede9fe);border:2px solid #f9a8d4;border-radius:14px;padding:10px 14px;margin:10px auto 0;max-width:400px;display:none;font-size:.9rem;color:#7c3aed;font-weight:700;line-height:1.6;text-align:left}
+.hint-box.visible{display:block}
+
+/* ── SUMMARY ── */
+.carry-explain{background:linear-gradient(135deg,#fce7f3,#ede9fe);border-radius:18px;border:3px solid #c084fc;padding:14px 16px;margin-top:12px;display:none;text-align:left}
+.carry-explain.visible{display:block}
+.carry-explain h3{font-family:'Fredoka One',cursive;color:#7c3aed;font-size:.95rem;margin-bottom:8px;text-align:center}
+.carry-step{display:flex;align-items:flex-start;gap:10px;margin:5px 0;font-size:.87rem;color:#5b21b6;font-weight:700;line-height:1.5}
+.csi{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+
+/* ── WIN SCREEN ── */
+.win-screen{display:none;text-align:center;background:rgba(255,255,255,.97);border-radius:28px;border:4px solid #f9a8d4;padding:28px 20px;box-shadow:0 12px 40px rgba(0,0,0,.15)}
+.win-screen.visible{display:block}
+.win-title{font-family:'Fredoka One',cursive;font-size:2.8rem;color:#a855f7;text-shadow:3px 3px 0 #f9a8d4;animation:winBounce .5s ease infinite alternate}
+@keyframes winBounce{0%{transform:scale(1)}100%{transform:scale(1.06)}}
+.win-stars{font-size:2.4rem;margin:12px 0;letter-spacing:6px}
+.win-msg{font-size:1.05rem;color:#7c3aed;font-weight:800;margin-bottom:8px}
+.win-score{font-family:'Fredoka One',cursive;font-size:1.4rem;color:#a855f7;margin-bottom:14px}
+
+/* ── CONFETTI ── */
+.confetti-piece{position:fixed;width:10px;height:10px;top:-10px;border-radius:3px;animation:confettiFall linear forwards;pointer-events:none;z-index:9999}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+@media(max-width:480px){
+  .title-bar h1{font-size:1.4rem}
+  .board-cell{width:46px;height:46px}
+  .adder{grid-template-columns:28px 54px 54px;padding:10px 14px 14px}
+  .col-hdr,.carry-spacer,.carry-col-wrap,.dig,.ans-inp{width:54px}
+  .dig{height:54px;font-size:2rem}
+  .ans-inp{height:54px;font-size:2rem}
+}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div id="bgButter"></div>
+<div class="ground"></div>
+<div class="village" id="village"></div>
+
+<div class="game-container">
+
+  <!-- TITLE -->
+  <div class="title-bar">
+    <div class="kitty-avatar">🐱</div>
+    <h1>Kitty's Math Village!</h1>
+    <div class="subtitle">🦋 Help the butterfly carry the number! 🍄</div>
+  </div>
+
+  <!-- SCORE -->
+  <div class="score-row">
+    <div class="score-card"><div class="score-label">⭐ Stars</div><div class="score-val" id="starCount">0</div></div>
+    <div class="score-card"><div class="score-label">🏡 Stop</div><div class="score-val" id="stepCount">1/10</div></div>
+    <div class="score-card"><div class="score-label">💖 Hearts</div><div class="score-val" id="heartCount">❤️❤️❤️</div></div>
+  </div>
+
+  <!-- BOARD -->
+  <div class="board-wrap">
+    <div class="board-title">🗺️ Kitty's Village Path</div>
+    <div class="board-grid" id="boardGrid"></div>
+  </div>
+
+  <!-- PROBLEM CARD -->
+  <div class="problem-card" id="problemCard">
+
+    <!-- Phase banner -->
+    <div class="phase-banner pb-ones" id="phaseBanner">
+      <span id="phaseIcon">🌸</span>
+      <span id="phaseText">Step 1: Add the ONES column!</span>
+    </div>
+
+    <!-- Step question text -->
+    <div class="step-q" id="stepQ">What is <span class="hi" id="qA">7</span> + <span class="hi" id="qB">5</span>? Write the ones digit below.</div>
+
+    <!-- ═══ PAPER WORKBOOK COLUMN ADDER ═══ -->
+    <div class="adder-outer">
+      <div class="adder" id="adder">
+
+        <!-- Row 1: column headers -->
+        <div class="op-hdr"></div>
+        <div class="col-hdr">Tens</div>
+        <div class="col-hdr">Ones</div>
+
+        <!-- Row 2: carry row -->
+        <div class="op-carry-spacer"></div>
+        <!-- Carry cell: small input above tens column, left-aligned like on paper -->
+        <div class="carry-col-wrap" id="carryColWrap">
+          <div class="carry-butter" id="carryButter">🦋</div>
+          <input id="carryInp" type="text" maxlength="1" class="carry-inp c-locked"
+                 placeholder="" autocomplete="off" inputmode="numeric" readonly
+                 oninput="autoCheck(this)" />
+        </div>
+        <div class="carry-spacer"></div><!-- ones carry col is empty -->
+
+        <!-- Row 3: number 1 -->
+        <div class="op-empty"></div>
+        <div class="dig" id="d1t">4</div>
+        <div class="dig" id="d1o">7</div>
+
+        <!-- Row 4: number 2 -->
+        <div class="op">+</div>
+        <div class="dig" id="d2t">3</div>
+        <div class="dig" id="d2o">5</div>
+
+        <!-- Row 5: horizontal rule -->
+        <div class="h-rule"></div>
+
+        <!-- Row 6: answer input cells -->
+        <div class="op-empty-ans"></div>
+        <input id="ansTens" type="text" maxlength="1" class="ans-inp a-locked"
+               placeholder="?" autocomplete="off" inputmode="numeric" readonly
+               oninput="autoCheck(this)" />
+        <input id="ansOnes" type="text" maxlength="1" class="ans-inp a-locked"
+               placeholder="?" autocomplete="off" inputmode="numeric" readonly
+               oninput="autoCheck(this)" />
+
+      </div>
+    </div>
+    <!-- ═══════════════════════════════════ -->
+
+    <!-- Buttons -->
+    <div class="check-area">
+      <button class="btn btn-hint" onclick="showHint()">🦋 Hint!</button>
+      <button class="btn btn-check" id="checkBtn" onclick="checkStep()">✨ Check!</button>
+    </div>
+
+    <div class="hint-box" id="hintBox"><span id="hintText"></span></div>
+    <div class="feedback" id="feedback"></div>
+
+    <button class="btn btn-next" id="nextBtn" onclick="nextProblem()">Next Stop 🏡 →</button>
+
+    <div class="carry-explain" id="carryExplain">
+      <h3>🦋 Here's what you did — great work!</h3>
+      <div id="carrySteps"></div>
+    </div>
+
+  </div>
+
+  <!-- WIN SCREEN -->
+  <div class="win-screen" id="winScreen">
+    <div style="font-size:3.5rem">🐱</div>
+    <div class="win-title">You Did It!!</div>
+    <div class="win-stars" id="winStars">⭐⭐⭐⭐⭐</div>
+    <div class="win-msg">Kitty reached the end of the village! 🍄🌸🦋</div>
+    <div class="win-score" id="winScoreText">You earned 8 stars!</div>
+    <div style="font-size:1rem;color:#9333ea;font-weight:700;margin-bottom:20px">You are SO amazing at carrying numbers! 💜</div>
+    <button class="btn btn-restart" onclick="restartGame()">🌸 Play Again! 🌸</button>
+  </div>
+
+</div>
+
+<script>
+// ═══ PROBLEM GENERATION ═══
+function makeProblem(needCarry) {
+  let a, b, t = 0;
+  do {
+    a = Math.floor(Math.random()*55)+14;
+    b = Math.floor(Math.random()*35)+11;
+    t++;
+    if (t>300) break;
+  } while (needCarry ? ((a%10)+(b%10)<10) : ((a%10)+(b%10)>=10));
+  while (a+b>99) a=Math.max(11,a-5);
+  return {a,b,answer:a+b};
+}
+function generateProblems() {
+  const pat=[true,false,true,true,false,true,true,false,true,true];
+  return pat.map(c=>makeProblem(c));
+}
+
+// ═══ STATE ═══
+let problems=[], currentIdx=0, stars=0, hearts=3;
+let phase='ones';   // 'ones' | 'carry' | 'tens' | 'done'
+let needsCarry=false, hintUsed=false, wrongStreak=0;
+let autoCheckTimer=null;
+
+// Auto-check when a single digit is typed — no button press needed
+function autoCheck(inp) {
+  clearTimeout(autoCheckTimer);
+  const v=inp.value.trim();
+  if(v.length===1 && /^[0-9]$/.test(v)) {
+    autoCheckTimer=setTimeout(checkStep, 350);
+  }
+}
+const EMOJIS=['🍄','🌸','🌷','🦋','⭐','🌼','🐝','🌻','🍀','🏡'];
+
+// ═══ BOARD ═══
+function renderBoard() {
+  const g=document.getElementById('boardGrid');
+  g.innerHTML='';
+  for(let i=0;i<10;i++){
+    const c=document.createElement('div');
+    c.className='board-cell '+(i<currentIdx?'done':i===currentIdx?'current':'locked');
+    if(i===currentIdx){const k=document.createElement('div');k.className='kitty-on-cell';k.textContent='🐱';c.appendChild(k);}
+    const ic=document.createElement('div');ic.className='cell-icon';ic.textContent=i<currentIdx?'✅':EMOJIS[i];c.appendChild(ic);
+    const lb=document.createElement('div');lb.className='cell-label';lb.textContent='Stop '+(i+1);c.appendChild(lb);
+    g.appendChild(c);
+  }
+}
+
+// ═══ RENDER PROBLEM ═══
+function renderProblem() {
+  const p=problems[currentIdx];
+  const at=Math.floor(p.a/10), ao=p.a%10, bt=Math.floor(p.b/10), bo=p.b%10;
+  needsCarry=(ao+bo)>=10;
+
+  // Fill number cells
+  document.getElementById('d1t').textContent=at;
+  document.getElementById('d1o').textContent=ao;
+  document.getElementById('d2t').textContent=bt;
+  document.getElementById('d2o').textContent=bo;
+
+  // Reset carry & answer inputs
+  resetInp('carryInp','carry','c-locked');
+  resetInp('ansTens','ans','a-locked');
+  resetInp('ansOnes','ans','a-locked');
+  document.getElementById('carryButter').style.display='none';
+  document.getElementById('carryColWrap').classList.remove('carry-shown');
+  clearTimeout(autoCheckTimer);
+
+  // Remove column highlights
+  ['d1t','d1o','d2t','d2o'].forEach(id=>document.getElementById(id).classList.remove('lit'));
+
+  // Reset UI
+  hintUsed=false; wrongStreak=0;
+  setFeedback('','');
+  document.getElementById('hintBox').classList.remove('visible');
+  document.getElementById('carryExplain').classList.remove('visible');
+  document.getElementById('carrySteps').innerHTML='';
+  document.getElementById('nextBtn').classList.remove('visible');
+  document.getElementById('stepCount').textContent=(currentIdx+1)+'/10';
+  document.getElementById('checkBtn').style.display='flex';
+
+  setPhase('ones');
+}
+
+function resetInp(id, prefix, lockedClass) {
+  const el=document.getElementById(id);
+  el.value='';
+  el.className=(prefix==='carry'?'carry-inp ':'ans-inp ')+lockedClass;
+  el.setAttribute('readonly',true);
+  el.tabIndex=-1;
+}
+
+// ═══ SET PHASE ═══
+function setPhase(p) {
+  phase=p;
+  const prob=problems[currentIdx];
+  const ao=prob.a%10, bo=prob.b%10;
+  const at=Math.floor(prob.a/10), bt=Math.floor(prob.b/10);
+  const onesSum=ao+bo;
+
+  // Remove all column highlights first
+  ['d1t','d1o','d2t','d2o'].forEach(id=>document.getElementById(id).classList.remove('lit'));
+
+  const banner=document.getElementById('phaseBanner');
+  const icon=document.getElementById('phaseIcon');
+  const text=document.getElementById('phaseText');
+  const stepQ=document.getElementById('stepQ');
+  const qA=document.getElementById('qA');
+  const qB=document.getElementById('qB');
+
+  if(p==='ones') {
+    banner.className='phase-banner pb-ones';
+    icon.textContent='🌸'; text.textContent='Step 1: Add the ONES column!';
+    // Highlight ones column digits
+    document.getElementById('d1o').classList.add('lit');
+    document.getElementById('d2o').classList.add('lit');
+    // Activate ones answer cell
+    activateInp('ansOnes','ans');
+    lockInp('ansTens','ans');
+    lockInp('carryInp','carry');
+    document.getElementById('carryButter').style.display='none';
+    // Question
+    stepQ.innerHTML='What is <span class="hi">'+ao+'</span> + <span class="hi">'+bo+'</span>?&nbsp; Write the ones digit here 👇';
+    setTimeout(()=>document.getElementById('ansOnes').focus(),50);
+
+  } else if(p==='carry') {
+    banner.className='phase-banner pb-carry';
+    icon.textContent='🦋'; text.textContent=ao+' + '+bo+' = '+onesSum+' — bigger than 9! Carry time!';
+    // Highlight tens column
+    document.getElementById('d1t').classList.add('lit');
+    document.getElementById('d2t').classList.add('lit');
+    // Activate carry cell
+    activateInp('carryInp','carry');
+    lockInp('ansTens','ans');
+    // Show butterfly floater + label
+    document.getElementById('carryButter').style.display='block';
+    document.getElementById('carryColWrap').classList.add('carry-shown');
+    // Question — very explicit for a 6 year old
+    stepQ.innerHTML='🦋 <span class="hi">'+onesSum+'</span> is more than 9!<br>Write <span class="hi">1</span> in the yellow box above TENS 👆';
+    setTimeout(()=>{
+      const c=document.getElementById('carryInp');
+      c.focus();
+      // Force a brief highlight flash to draw the eye
+      c.style.transform='scale(1.15)';
+      setTimeout(()=>c.style.transform='scale(1)',300);
+    },80);
+
+  } else if(p==='tens') {
+    const stepNum=needsCarry?3:2;
+    banner.className='phase-banner pb-tens';
+    icon.textContent='💜'; text.textContent='Step '+stepNum+': Now add the TENS column!';
+    // Highlight tens column
+    document.getElementById('d1t').classList.add('lit');
+    document.getElementById('d2t').classList.add('lit');
+    // Activate tens answer cell
+    activateInp('ansTens','ans');
+    lockInp('carryInp','carry');
+    document.getElementById('carryButter').style.display='none';
+    document.getElementById('carryColWrap').classList.remove('carry-shown');
+    // Question
+    const carryBit=needsCarry?' + <span class="hi">1</span> (butterfly 🦋)':'';
+    stepQ.innerHTML='What is <span class="hi">'+at+'</span> + <span class="hi">'+bt+'</span>'+carryBit+'?&nbsp; Write it here 👇';
+    setTimeout(()=>document.getElementById('ansTens').focus(),50);
+
+  } else if(p==='done') {
+    banner.className='phase-banner pb-done';
+    icon.textContent='🎉'; text.textContent='Amazing!! You solved it!!';
+    stepQ.textContent='';
+    ['d1t','d1o','d2t','d2o'].forEach(id=>document.getElementById(id).classList.remove('lit'));
+    document.getElementById('checkBtn').style.display='none';
+  }
+}
+
+function activateInp(id, prefix) {
+  const el=document.getElementById(id);
+  el.className=(prefix==='carry'?'carry-inp c-active':'ans-inp a-active');
+  el.removeAttribute('readonly');
+  el.tabIndex=0;
+  el.value='';
+}
+function lockInp(id, prefix) {
+  const el=document.getElementById(id);
+  const keep=el.classList.contains(prefix==='carry'?'c-filled':'a-correct');
+  if(!keep){
+    el.className=(prefix==='carry'?'carry-inp c-locked':'ans-inp a-locked');
+    el.setAttribute('readonly',true);
+    el.tabIndex=-1;
+  }
+}
+
+// ═══ CHECK STEP ═══
+function checkStep() {
+  const prob=problems[currentIdx];
+  const ao=prob.a%10, bo=prob.b%10;
+  const at=Math.floor(prob.a/10), bt=Math.floor(prob.b/10);
+  const onesSum=ao+bo;
+
+  if(phase==='ones') {
+    const el=document.getElementById('ansOnes');
+    const val=parseInt(el.value);
+    const expected=onesSum%10;
+    if(isNaN(val)||el.value.trim()===''){setFeedback('✏️ Write a number in the ones box!','bad');return;}
+    if(val===expected) {
+      el.className='ans-inp a-correct'; el.setAttribute('readonly',true); el.tabIndex=-1;
+      setFeedback('✅ '+(needsCarry?ao+'+'+bo+'='+onesSum+', so '+expected+' goes in ones!':ao+'+'+bo+' = '+expected+'!'),'ok');
+      wrongStreak=0;
+      if(needsCarry) setTimeout(()=>{setFeedback('','');setPhase('carry');},550);
+      else setTimeout(()=>{setFeedback('','');setPhase('tens');},550);
+    } else {
+      badAnswer('ansOnes','ans');
+      setFeedback(wrongStreak>=2?'🌸 Hint: '+ao+' + '+bo+' = '+onesSum+', write just the last digit!':'💪 Try again!','bad');
+      if(wrongStreak>=2) showHint();
+    }
+
+  } else if(phase==='carry') {
+    const el=document.getElementById('carryInp');
+    const val=parseInt(el.value);
+    if(val===1) {
+      el.className='carry-inp c-filled'; el.setAttribute('readonly',true); el.tabIndex=-1;
+      document.getElementById('carryButter').style.display='none';
+      document.getElementById('carryColWrap').classList.remove('carry-shown');
+      setFeedback('🦋 The butterfly carried the 1! Perfect!','ok');
+      wrongStreak=0;
+      setTimeout(()=>{setFeedback('','');setPhase('tens');},600);
+    } else {
+      el.value='';
+      el.className='carry-inp c-active';
+      el.style.animation='none';
+      setTimeout(()=>{el.style.animation='';el.focus();},50);
+      wrongStreak++;
+      hearts=Math.max(0,hearts-1); updateHearts();
+      setFeedback('🌸 The carry is always 1! Try again!','bad');
+    }
+
+  } else if(phase==='tens') {
+    const el=document.getElementById('ansTens');
+    const val=parseInt(el.value);
+    const expected=at+bt+(needsCarry?1:0);
+    if(isNaN(val)||el.value.trim()===''){setFeedback('✏️ Write a number in the tens box!','bad');return;}
+    if(val===expected) {
+      el.className='ans-inp a-correct'; el.setAttribute('readonly',true); el.tabIndex=-1;
+      wrongStreak=0;
+      stars+=hintUsed?1:2;
+      document.getElementById('starCount').textContent=stars;
+      const msgs=['🌟 Purr-fect!!','🎉 Woohoo!!','💜 Brilliant!!','🍄 Magic!!','🦋 Yes YES!!'];
+      setFeedback(msgs[Math.floor(Math.random()*msgs.length)]+' The answer is '+prob.answer+'!','ok');
+      setPhase('done');
+      showSummary(prob);
+      document.getElementById('nextBtn').classList.add('visible');
+      spawnConfetti(14);
+    } else {
+      badAnswer('ansTens','ans');
+      const h=needsCarry?'🦋 Add '+at+'+'+bt+'+1 (carry) = '+(at+bt+1)+'!':'🌸 Add '+at+'+'+bt+' = '+(at+bt)+'!';
+      setFeedback(wrongStreak>=2?h:'💪 Try again!','bad');
+      if(wrongStreak>=2) showHint();
+    }
+  }
+}
+
+function badAnswer(id, prefix) {
+  wrongStreak++;
+  hearts=Math.max(0,hearts-1); updateHearts();
+  const el=document.getElementById(id);
+  const activeClass=prefix==='carry'?'c-active':'a-active';
+  el.className=(prefix==='carry'?'carry-inp ':'ans-inp ')+(prefix==='carry'?'c-active':'a-wrong');
+  el.value='';
+  setTimeout(()=>{el.className=(prefix==='carry'?'carry-inp ':'ans-inp ')+activeClass;el.focus();},450);
+}
+
+// ═══ HINT ═══
+function showHint() {
+  hintUsed=true;
+  const p=problems[currentIdx];
+  const ao=p.a%10,bo=p.b%10,at=Math.floor(p.a/10),bt=Math.floor(p.b/10);
+  const onesSum=ao+bo;
+  let h='';
+  if(phase==='ones') {
+    h='👉 Look at just the ONES: '+ao+' + '+bo+' = '+onesSum+'.';
+    if(onesSum>=10) h+=' It\'s more than 9, so write '+( onesSum%10)+' in the ones box, then carry 1!';
+    else h+=' Write '+onesSum+' in the ones box.';
+  } else if(phase==='carry') {
+    h='🦋 '+ao+'+'+bo+'='+onesSum+' — that\'s bigger than 9! Always write 1 in the small carry box above the Tens column.';
+  } else if(phase==='tens') {
+    const extra=needsCarry?' + 1 (carry) = '+(at+bt+1)+'.':' = '+(at+bt)+'.';
+    h='👉 Look at just the TENS: '+at+' + '+bt+extra;
+  }
+  document.getElementById('hintText').textContent=h;
+  document.getElementById('hintBox').classList.add('visible');
+}
+
+// ═══ SUMMARY ═══
+function showSummary(p) {
+  const ao=p.a%10,bo=p.b%10,at=Math.floor(p.a/10),bt=Math.floor(p.b/10);
+  const onesSum=ao+bo; const carried=needsCarry?1:0;
+  const steps=[
+    {i:'1️⃣',t:'<b>Ones column:</b> '+ao+' + '+bo+' = '+onesSum},
+    needsCarry
+      ?{i:'🦋',t:'<b>'+onesSum+' > 9!</b> Write <b>'+(onesSum%10)+'</b> in ones, carry <b>1</b> above the tens.'}
+      :{i:'😊',t:'<b>No carry needed.</b> Write <b>'+onesSum+'</b> in the ones box.'},
+    {i:'2️⃣',t:'<b>Tens column:</b> '+at+' + '+bt+(needsCarry?' + 1 (carry) = <b>'+(at+bt+1)+'</b>':' = <b>'+(at+bt)+'</b>')},
+    {i:'🎉',t:'<b>Answer: '+p.answer+'</b>  ('+p.a+' + '+p.b+' = '+p.answer+')'},
+  ];
+  document.getElementById('carrySteps').innerHTML=steps.map(s=>'<div class="carry-step"><span class="csi">'+s.i+'</span><span>'+s.t+'</span></div>').join('');
+  document.getElementById('carryExplain').classList.add('visible');
+}
+
+// ═══ NEXT / WIN / RESTART ═══
+function nextProblem() {
+  currentIdx++;
+  if(currentIdx>=10){showWin();}
+  else{hearts=3;updateHearts();renderBoard();renderProblem();document.getElementById('problemCard').scrollIntoView({behavior:'smooth',block:'center'});}
+}
+function showWin() {
+  document.getElementById('problemCard').style.display='none';
+  const w=document.getElementById('winScreen');w.classList.add('visible');
+  document.getElementById('winScoreText').textContent='You earned '+stars+' stars! 🌟';
+  document.getElementById('winStars').textContent=stars>=17?'⭐⭐⭐⭐⭐':stars>=13?'⭐⭐⭐⭐':stars>=9?'⭐⭐⭐':'⭐⭐';
+  renderBoard();
+  for(let i=0;i<50;i++) setTimeout(()=>spawnConfetti(1),i*80);
+  w.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function restartGame() {
+  problems=generateProblems();currentIdx=0;stars=0;hearts=3;
+  document.getElementById('starCount').textContent='0';
+  updateHearts();
+  document.getElementById('winScreen').classList.remove('visible');
+  document.getElementById('problemCard').style.display='block';
+  renderBoard();renderProblem();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ═══ HELPERS ═══
+function setFeedback(msg,cls){
+  const el=document.getElementById('feedback');
+  el.textContent=msg;
+  el.className='feedback'+(cls?' '+cls:'');
+}
+function updateHearts(){
+  document.getElementById('heartCount').textContent=['❤️','❤️','❤️'].slice(0,hearts).join('')||'💔';
+}
+
+// ═══ CONFETTI ═══
+function spawnConfetti(n){
+  const cols=['#f472b6','#c084fc','#fbbf24','#4ade80','#60a5fa','#f87171','#a78bfa','#fb923c'];
+  for(let i=0;i<n;i++){
+    const el=document.createElement('div');el.className='confetti-piece';
+    el.style.left=Math.random()*100+'vw';
+    el.style.background=cols[Math.floor(Math.random()*cols.length)];
+    el.style.width=(6+Math.random()*10)+'px';el.style.height=(6+Math.random()*10)+'px';
+    el.style.borderRadius=Math.random()>.5?'50%':'3px';
+    el.style.animationDuration=(1.5+Math.random()*2)+'s';
+    el.style.animationDelay=Math.random()*.4+'s';
+    document.body.appendChild(el);
+    el.addEventListener('animationend',()=>el.remove());
+  }
+}
+
+// ═══ BG DECORATIONS ═══
+function buildStars(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<30;i++){
+    const s=document.createElement('div');s.className='star';
+    const sz=2+Math.random()*4;
+    s.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;animation-delay:'+(Math.random()*3)+'s;animation-duration:'+(1+Math.random()*2)+'s';
+    c.appendChild(s);
+  }
+}
+function buildBgButter(){
+  const c=document.getElementById('bgButter');
+  const e=['🦋','🦋','🌸','🦋','🌸'];
+  for(let i=0;i<6;i++){
+    const el=document.createElement('div');el.className='bg-butterfly';
+    el.textContent=e[i%e.length];
+    el.style.top=(8+Math.random()*55)+'%';
+    el.style.animationDuration=(11+Math.random()*16)+'s';
+    el.style.animationDelay=(Math.random()*14)+'s';
+    c.appendChild(el);
+  }
+}
+function buildVillage(){
+  const v=document.getElementById('village');
+  const caps=['#ef4444','#f97316','#a855f7','#ec4899','#ef4444','#f97316','#a855f7','#ec4899'];
+  for(let i=0;i<8;i++){
+    const m=document.createElement('div');m.className='mushroom';
+    m.style.transform='scale('+(0.5+Math.random()*.65)+')';
+    m.innerHTML='<div class="mush-cap" style="background:'+caps[i]+'"></div><div class="mush-stem"></div>';
+    v.appendChild(m);
+  }
+}
+
+// ═══ KEYBOARD ═══
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if(phase==='done') nextProblem();
+    else checkStep();
+  }
+});
+
+// ═══ INIT ═══
+buildStars(); buildBgButter(); buildVillage();
+problems=generateProblems();
+renderBoard(); renderProblem();
+</script>
+</body>
+</html>
